@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Размер Ана AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+:root{
+  --bg:#090910; --c1:#13131d; --c2:#1a1a27; --c3:#21212f;
+  --bdr:#2d2d40; --gold:#c8a96e; --purple:#7b69ff; --teal:#45c9c0;
+  --red:#ff6060; --txt:#eeeae0; --muted:#6e6e88;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 65% 45% at 10% 0%, rgba(123,105,255,.09) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 90% 100%, rgba(200,169,110,.09) 0%, transparent 55%);
+}
+
+/* ── LAYOUT ── */
+.page{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:24px 16px 80px}
+
+/* ── HEADER ── */
+header{text-align:center;margin-bottom:28px}
+.logo{
+  font-family:'Bebas Neue',sans-serif; font-size:2.8rem; letter-spacing:5px;
+  background:linear-gradient(120deg,var(--gold) 0%,#fffaee 50%,var(--gold) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  display:block; line-height:1;
+}
+.sub{color:var(--muted);font-size:.75rem;letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:8px;margin-bottom:20px;background:var(--c1);border-radius:14px;padding:5px}
+.tab{
+  flex:1;padding:10px 6px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;
+  background:transparent;color:var(--muted);
+  transition:all .22s; -webkit-tap-highlight-color:transparent;
+}
+.tab.on{background:var(--c3);color:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+
+/* ── PANEL ── */
+.panel{display:none}.panel.on{display:block}
+
+/* ── CARD ── */
+.card{background:var(--c1);border:1px solid var(--bdr);border-radius:18px;padding:20px;margin-bottom:14px}
+
+/* ── DROP ZONE ── */
+.drop{
+  background:var(--c2); border:2px dashed var(--bdr); border-radius:16px;
+  padding:34px 18px; text-align:center; cursor:pointer;
+  transition:border-color .22s,box-shadow .22s,transform .18s;
+  margin-bottom:12px; -webkit-tap-highlight-color:transparent;
+}
+.drop:hover,.drop.over{border-color:var(--gold);box-shadow:0 8px 28px rgba(200,169,110,.15);transform:translateY(-2px)}
+.drop-icon{
+  width:54px;height:54px;margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--gold),var(--purple));
+  border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px
+}
+.drop-t{font-size:.95rem;font-weight:600;margin-bottom:4px}
+.drop-s{color:var(--muted);font-size:.75rem}
+
+/* ── BTN ROW ── */
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:13px 10px; border-radius:12px; border:none;
+  font-family:'DM Sans',sans-serif; font-size:.85rem; font-weight:600;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+  transition:transform .18s,box-shadow .18s,opacity .18s;
+  -webkit-tap-highlight-color:transparent; user-select:none; letter-spacing:.2px;
+}
+.btn:active{transform:scale(.95)!important}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#dfc070);color:#160d00}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(200,169,110,.38)}
+.btn-outline{background:var(--c2);color:var(--txt);border:1.5px solid var(--bdr)}
+.btn-outline:hover{border-color:var(--purple);background:rgba(123,105,255,.08);transform:translateY(-2px)}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#5040e8);color:#fff}
+.btn-purple:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(123,105,255,.42)}
+.btn-full{width:100%;margin-bottom:14px}
+
+/* ── ERROR ── */
+.err{
+  display:none;background:rgba(255,96,96,.07);border:1px solid rgba(255,96,96,.3);
+  border-radius:11px;padding:12px 15px;color:var(--red);font-size:.82rem;
+  line-height:1.55;margin-bottom:13px;
+}
+.err.show{display:block}
+
+/* ── PREVIEW ── */
+.prev{
+  display:none;margin-bottom:14px;border-radius:14px;overflow:hidden;
+  border:1.5px solid var(--bdr);background:var(--c2);position:relative;
+}
+.prev.show{display:block}
+#prevImg{width:100%;display:block;max-height:380px;object-fit:contain;background:var(--c2)}
+.prev-badge{
+  position:absolute;top:9px;right:9px;
+  background:rgba(0,0,0,.75);border:1px solid var(--gold);color:var(--gold);
+  font-size:.66rem;padding:3px 9px;border-radius:18px;letter-spacing:.7px;text-transform:uppercase
+}
+.prev-del{
+  position:absolute;top:9px;left:9px;
+  background:rgba(0,0,0,.75);border:1px solid var(--bdr);color:var(--muted);
+  font-size:.66rem;padding:3px 9px;border-radius:18px;cursor:pointer;transition:all .18s
+}
+.prev-del:hover{border-color:var(--red);color:var(--red)}
+
+/* ── MANUAL INPUTS ── */
+.inp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.inp-group label{display:block;font-size:.74rem;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.inp-row{display:flex;gap:6px;align-items:center}
+.inp{
+  flex:1;background:var(--c2);border:1.5px solid var(--bdr);border-radius:10px;
+  color:var(--txt);font-family:'DM Sans',sans-serif;font-size:.9rem;
+  padding:10px 12px;outline:none;transition:border-color .2s;
+  -webkit-appearance:none;
+}
+.inp:focus{border-color:var(--gold)}
+.inp-unit{
+  background:var(--c3);border:1.5px solid var(--bdr);border-radius:8px;
+  color:var(--muted);font-size:.78rem;font-weight:600;
+  padding:10px 10px;white-space:nowrap
+}
+
+/* ── GENDER SEL ── */
+.gender-row{display:flex;gap:8px;margin-bottom:14px}
+.gsBtn{
+  flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--bdr);
+  background:var(--c2);color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.gsBtn.on{border-color:var(--gold);background:rgba(200,169,110,.1);color:var(--gold)}
+
+/* ── RESULTS ── */
+.res-head{
+  font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:3px;color:var(--gold);
+  margin-bottom:12px;display:flex;align-items:center;gap:9px;
+}
+.res-head::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent)}
+
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.scard{
+  background:var(--c2);border:1px solid var(--bdr);border-radius:13px;
+  padding:13px 8px;text-align:center;position:relative;overflow:hidden;transition:transform .18s
+}
+.scard:hover{transform:translateY(-2px)}
+.scard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--gold),var(--purple))
+}
+.scard-i{font-size:1.2rem;margin-bottom:4px}
+.scard-l{font-size:.63rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px}
+.scard-v{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:1px}
+.scard-s{font-size:.65rem;color:var(--gold);margin-top:2px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:4px 12px;border-radius:18px;font-size:.77rem;font-weight:600;border:1.5px solid}
+.cg{border-color:var(--gold);  color:var(--gold);  background:rgba(200,169,110,.08)}
+.cp{border-color:var(--purple);color:var(--purple);background:rgba(123,105,255,.08)}
+.ct{border-color:var(--teal);  color:var(--teal);  background:rgba(69,201,192,.08)}
+
+.conf{margin-top:13px}
+.conf-lbl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:5px}
+.conf-track{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden}
+.conf-fill{height:100%;border-radius:3px;background:linear-gradient(to right,var(--purple),var(--gold));transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+
+.rec-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--bdr)}
+.rec-item:last-child{border-bottom:none;padding-bottom:0}
+.rec-ico{
+  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:14px
+}
+.rec-t{font-weight:600;font-size:.85rem;margin-bottom:1px}
+.rec-d{font-size:.76rem;color:var(--muted);line-height:1.48}
+
+.note{
+  background:rgba(200,169,110,.05);border:1px solid rgba(200,169,110,.15);
+  border-radius:11px;padding:12px 14px;
+  font-size:.76rem;color:var(--muted);line-height:1.6;margin-top:11px
+}
+.note b{color:var(--gold)}
+
+/* ── LOADER ── */
+.loader{display:none;text-align:center;padding:40px 0}
+.loader.show{display:block}
+.spin{
+  width:44px;height:44px;margin:0 auto 12px;
+  border:3px solid var(--bdr);border-top-color:var(--gold);
+  border-radius:50%;animation:sp .8s linear infinite
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.load-t{color:var(--muted);font-size:.84rem;animation:fl 1.3s ease-in-out infinite}
+@keyframes fl{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── AI CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;gap:10px}
+.chat-msgs{
+  background:var(--c2);border:1px solid var(--bdr);border-radius:14px;
+  padding:16px;min-height:180px;max-height:420px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;
+}
+.msg{display:flex;gap:9px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg-ava{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.msg.ai   .msg-ava{background:linear-gradient(135deg,var(--gold),var(--purple))}
+.msg.user .msg-ava{background:var(--c3);border:1px solid var(--bdr)}
+.msg-bub{
+  max-width:80%;padding:10px 13px;border-radius:13px;
+  font-size:.83rem;line-height:1.55;
+}
+.msg.ai   .msg-bub{background:var(--c3);border:1px solid var(--bdr)}
+.msg.user .msg-bub{background:linear-gradient(135deg,var(--purple),#5040e8);color:#fff;border:none}
+.msg-time{font-size:.65rem;color:var(--muted);margin-top:3px;text-align:right}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{
+  width:7px;height:7px;border-radius:50%;background:var(--muted);
+  animation:ty 1.1s ease-in-out infinite;
+}
+.typing span:nth-child(2){animation-delay:.18s}
+.typing span:nth-child(3){animation-delay:.36s}
+@keyframes ty{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+.chat-inp-row{display:flex;gap:8px}
+.chat-inp{
+  flex:1;background:var(--c2);border:1.5px solid var(--bdr);border-radius:11px;
+  color:var(--txt);font-family:'DM Sans',sans-serif;font-size:.87rem;
+  padding:12px 14px;outline:none;transition:border-color .2s;resize:none;
+  min-height:44px;max-height:120px;
+}
+.chat-inp:focus{border-color:var(--purple)}
+.chat-send{
+  width:44px;height:44px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--purple),#5040e8);color:#fff;
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:transform .18s,box-shadow .18s;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.chat-send:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(123,105,255,.45)}
+.chat-send:active{transform:scale(.93)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── SECTION TITLE ── */
+.sec-t{
+  font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:7px
+}
+.sec-t::after{content:'';flex:1;height:1px;background:linear-gradient(to right,rgba(200,169,110,.3),transparent)}
+
+canvas{display:none}
+
+@media(max-width:420px){
+  .logo{font-size:2.1rem}
+  .sgrid{grid-template-columns:1fr 1fr}
+  .inp-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <span class="logo">РАЗМЕР АНА</span>
+  <div class="sub">AI · Хувцасны размер тодорхойлогч</div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" data-tab="scan">📷 Зураг шинжлэх</button>
+  <button class="tab"    data-tab="chat">🤖 AI Зөвлөгч</button>
+</div>
+
+<!-- ════════════════ SCAN PANEL ════════════════ -->
+<div class="panel on" id="panel-scan">
+
+  <!-- drop zone -->
+  <div class="drop" id="drop">
+    <div class="drop-icon">👔</div>
+    <div class="drop-t">Зураг оруулах</div>
+    <div class="drop-s">Дарж сонгох · эсвэл чирж тавих</div>
+  </div>
+
+  <div class="brow">
+    <button class="btn btn-gold"    id="btnGal">🖼️ Галерейгаас</button>
+    <button class="btn btn-outline" id="btnCam">📷 Камераар авах</button>
+  </div>
+
+  <div class="err" id="errScan"></div>
+
+  <div class="prev" id="prevBox">
+    <img id="prevImg" alt="">
+    <div class="prev-badge">✓ Зураг бэлэн</div>
+    <div class="prev-del" id="btnDel">✕ Устгах</div>
+  </div>
+
+  <!-- manual height / weight -->
+  <div class="card">
+    <div class="sec-t">📐 Биеийн мэдээлэл оруулах (нэмэлт)</div>
+
+    <!-- gender -->
+    <div class="gender-row">
+      <button class="gsBtn on" data-g="male">👨 Эрэгтэй</button>
+      <button class="gsBtn"    data-g="female">👩 Эмэгтэй</button>
+      <button class="gsBtn"    data-g="child">🧒 Хүүхэд</button>
+    </div>
+
+    <div class="inp-grid">
+      <div class="inp-group">
+        <label>Өндөр</label>
+        <div class="inp-row">
+          <input class="inp" id="inHeight" type="number" min="50" max="250" placeholder="170">
+          <div class="inp-unit">см</div>
+        </div>
+      </div>
+      <div class="inp-group">
+        <label>Жин</label>
+        <div class="inp-row">
+          <input class="inp" id="inWeight" type="number" min="10" max="300" placeholder="70">
+          <div class="inp-unit">кг</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:.73rem;color:var(--muted);line-height:1.5">
+      💡 Өндөр, жин оруулах нь размерын нарийвчлалыг ихэсгэнэ. Зургүйгээр ч шинжлэх боломжтой.
+    </div>
+  </div>
+
+  <!-- analyze button -->
+  <button class="btn btn-purple btn-full" id="btnAnalyze" style="padding:16px;font-size:.93rem;letter-spacing:1px;text-transform:uppercase">
+    ✨ &nbsp;AI Шинжлэх
+  </button>
+
+  <div class="loader" id="loader">
+    <div class="spin"></div>
+    <div class="load-t">AI дүн шинжилгээ хийж байна…</div>
+  </div>
+
+  <!-- results -->
+  <div id="results" style="display:none">
+    <div class="res-head">📊 Үр дүн</div>
+
+    <div class="sgrid">
+      <div class="scard">
+        <div class="scard-i">📏</div>
+        <div class="scard-l">Өндөр</div>
+        <div class="scard-v" id="rH">—</div>
+        <div class="scard-s" id="rHs"></div>
+      </div>
+      <div class="scard">
+        <div class="scard-i">⚖️</div>
+        <div class="scard-l">Жин</div>
+        <div class="scard-v" id="rW">—</div>
+        <div class="scard-s" id="rWs"></div>
+      </div>
+      <div class="scard">
+        <div class="scard-i">👗</div>
+        <div class="scard-l">Размер</div>
+        <div class="scard-v" id="rS">—</div>
+        <div class="scard-s" id="rSs"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">📐 Хэмжээс</div>
+      <div class="chips" id="chipMeasures"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">👕 Хувцасны размер</div>
+      <div class="chips" id="chipSizes"></div>
+      <div class="conf">
+        <div class="conf-lbl"><span>Таамаглалын нарийвчлал</span><span id="confTxt">—</span></div>
+        <div class="conf-track"><div class="conf-fill" id="confBar" style="width:0"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">✨ Хувцасны зөвлөмж</div>
+      <div id="recList"></div>
+    </div>
+
+    <div class="note">
+      <b>⚠️ Анхаарал:</b> Энэ үр дүн AI таамаглал. Зургийн өнцөг, гэрэлтүүлгээс хамааран зөрүүтэй байж болно. Нарийн хэмжилт авахыг зөвлөнө.
+    </div>
+  </div>
+
+</div><!-- /scan panel -->
+
+<!-- ════════════════ CHAT PANEL ════════════════ -->
+<div class="panel" id="panel-chat">
+  <div class="card">
+    <div class="sec-t">🤖 AI Хувцасны зөвлөгч</div>
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg ai">
+        <div class="msg-ava">🤖</div>
+        <div>
+          <div class="msg-bub">Сайн байна уу! Би таны хувцасны размер, загвар, стилийн талаар тусалж чадна. Асуух зүйлээ бичнэ үү! 👔✨</div>
+          <div class="msg-time">Одоо</div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-inp-row" style="margin-top:10px">
+      <textarea class="chat-inp" id="chatInp" placeholder="Жн: Миний хувцасны размер M, 175см өндөртэй. Ямар загвар зохимжтой вэ?" rows="1"></textarea>
+      <button class="chat-send" id="chatSend">➤</button>
+    </div>
+  </div>
+
+  <!-- quick prompts -->
+  <div class="card">
+    <div class="sec-t">⚡ Хурдан асуулт</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="chip cg" style="cursor:pointer;border-radius:20px;padding:7px 13px" onclick="quickAsk('Хувцасны размер M гэдэг нь ямар хэмжээтэй тохирдог вэ?')">Размер M = ?</button>
+      <button class="chip cp" style="cursor:pointer;border-radius:20px;padding:7px 13px" onclick="quickAsk('Эрэгтэй хүнд оффист тохирох хувцасны загвар зөвлө')">Оффис загвар</button>
+      <button class="chip ct" style="cursor:pointer;border-radius:20px;padding:7px 13px" onclick="quickAsk('EU 48 размер монгол размерт хэрхэн тохирдог вэ?')">EU → МН</button>
+      <button class="chip cg" style="cursor:pointer;border-radius:20px;padding:7px 13px" onclick="quickAsk('Налуу биетэй хүнд ямар хувцас зохимжтой вэ?')">Биеийн хэлбэр</button>
+      <button class="chip cp" style="cursor:pointer;border-radius:20px;padding:7px 13px" onclick="quickAsk('Гутлын размер хэрхэн сонгох вэ?')">Гутлын размер</button>
+    </div>
+  </div>
+</div><!-- /chat panel -->
+
+</div><!-- /page -->
+
+<!-- hidden inputs at body level -->
+<input type="file" id="inpGal" accept="image/*"               style="position:fixed;left:-9999px;top:-9999px;opacity:0">
+<input type="file" id="inpCam" accept="image/*" capture="environment" style="position:fixed;left:-9999px;top:-9999px;opacity:0">
+<canvas id="cvs"></canvas>
+
+<script>
+(function(){
+'use strict';
+
+// ── STATE ─────────────────────────────────────────────────────
+var imgB64  = null;
+var imgMime = 'image/jpeg';
+var gender  = 'male';
+
+// ── REFS ──────────────────────────────────────────────────────
+var drop      = document.getElementById('drop');
+var inpGal    = document.getElementById('inpGal');
+var inpCam    = document.getElementById('inpCam');
+var prevBox   = document.getElementById('prevBox');
+var prevImg   = document.getElementById('prevImg');
+var btnAnalyze= document.getElementById('btnAnalyze');
+var loader    = document.getElementById('loader');
+var results   = document.getElementById('results');
+var errScan   = document.getElementById('errScan');
+var cvs       = document.getElementById('cvs');
+var inHeight  = document.getElementById('inHeight');
+var inWeight  = document.getElementById('inWeight');
+
+// ── TABS ──────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('on'); });
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); });
+    btn.classList.add('on');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('on');
+  });
+});
+
+// ── GENDER ────────────────────────────────────────────────────
+document.querySelectorAll('.gsBtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.gsBtn').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    gender = btn.dataset.g;
+  });
+});
+
+// ── ERROR ─────────────────────────────────────────────────────
+function showErr(m){ errScan.textContent = m; errScan.className = 'err show'; }
+function hideErr() { errScan.className = 'err'; }
+
+// ── IMAGE PROCESSING ──────────────────────────────────────────
+function processFile(file){
+  if(!file) return;
+  if(!file.type.startsWith('image/')){
+    showErr('Зөвхөн зургийн файл (JPG, PNG, WEBP) оруулна уу.'); return;
+  }
+  hideErr();
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var raw = ev.target.result;
+    var img = new Image();
+    img.onload = function(){
+      var MAX=1400, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+      if(w>MAX||h>MAX){
+        if(w>=h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}
+      }
+      cvs.width=w; cvs.height=h;
+      var ctx=cvs.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      var m=(file.type==='image/png')?'image/png':'image/jpeg';
+      var out;
+      try{ out=cvs.toDataURL(m,0.88); }catch(e){ out=raw; m=file.type||'image/jpeg'; }
+      imgMime=m;
+      imgB64=out.split(',')[1];
+      prevImg.src=out;
+      prevBox.className='prev show';
+    };
+    img.onerror=function(){
+      imgMime=file.type||'image/jpeg';
+      imgB64=raw.split(',')[1];
+      prevImg.src=raw;
+      prevBox.className='prev show';
+    };
+    img.src=raw;
+  };
+  reader.onerror=function(){ showErr('Файл унших амжилтгүй. Дахин оролдно уу.'); };
+  reader.readAsDataURL(file);
+}
+
+// ── DROP ZONE ─────────────────────────────────────────────────
+drop.addEventListener('click', function(e){ e.stopPropagation(); inpGal.value=''; inpGal.click(); });
+drop.addEventListener('dragover',  function(e){ e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', function()  { drop.classList.remove('over'); });
+drop.addEventListener('drop', function(e){
+  e.preventDefault(); drop.classList.remove('over');
+  if(e.dataTransfer&&e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+});
+
+// ── GALLERY ───────────────────────────────────────────────────
+document.getElementById('btnGal').addEventListener('click', function(e){
+  e.stopPropagation(); inpGal.value=''; inpGal.click();
+});
+inpGal.addEventListener('change', function(){
+  if(this.files&&this.files[0]) processFile(this.files[0]);
+});
+
+// ── CAMERA ────────────────────────────────────────────────────
+document.getElementById('btnCam').addEventListener('click', function(e){
+  e.stopPropagation(); inpCam.value=''; inpCam.click();
+});
+inpCam.addEventListener('change', function(){
+  if(this.files&&this.files[0]) processFile(this.files[0]);
+});
+
+// ── DELETE IMAGE ──────────────────────────────────────────────
+document.getElementById('btnDel').addEventListener('click', function(e){
+  e.stopPropagation();
+  imgB64=null; imgMime='image/jpeg';
+  prevImg.src=''; prevBox.className='prev';
+  results.style.display='none';
+  inpGal.value=''; inpCam.value='';
+});
+
+// ── ANALYZE ───────────────────────────────────────────────────
+btnAnalyze.addEventListener('click', doAnalyze);
+
+async function doAnalyze(){
+  var h = inHeight.value.trim();
+  var w = inWeight.value.trim();
+
+  // need at least an image OR height+weight
+  if(!imgB64 && (!h && !w)){
+    showErr('Зураг оруулах эсвэл өндөр/жин утгыг оруулна уу.'); return;
+  }
+
+  btnAnalyze.disabled=true;
+  results.style.display='none';
+  hideErr();
+  loader.className='loader show';
+
+  var genderLabel = gender==='male'?'Эрэгтэй':gender==='female'?'Эмэгтэй':'Хүүхэд';
+
+  var manualInfo = '';
+  if(h) manualInfo += 'Өндөр: '+h+' см\n';
+  if(w) manualInfo += 'Жин: '+w+' кг\n';
+  if(gender) manualInfo += 'Хүйс: '+genderLabel+'\n';
+
+  var prompt =
+    'Та хувцасны размер тодорхойлогч AI мэргэжилтэн.\n\n' +
+    (manualInfo ? 'ОРУУЛСАН МЭДЭЭЛЭЛ:\n'+manualInfo+'\n' : '') +
+    (imgB64 ? 'Зургаас нэмэлт мэдээлэл ав.\n\n' : '') +
+    'Дараах бүх мэдээллийг тодорхойл:\n' +
+    '1. Өндөр (см + фут/инч)\n' +
+    '2. Жин (кг + фунт)\n' +
+    '3. Биеийн хэмжилт: цээж, бүс, нуруу (см)\n' +
+    '4. Хувцасны размер: МН/Орос, EU, US, UK, ерөнхий (XS-XXL)\n' +
+    '5. Цамц, өмд, пальто, гутлын размер\n' +
+    '6. 4 хувцасны зөвлөмж монголоор\n\n' +
+    'Зургийн чанар муу байсан ч зургаас боломжтой бол биеийн хэлбэр, арьсны өнгө, хэмжилтийг таамагла.\n' +
+    'Хэрэв өндөр/жин гараас оруулсан бол тэр утгыг яг ашигла.\n\n' +
+    'ЗӨВХӨН цэвэр JSON буцаа. Markdown, ``` ХЭРЭГЛЭХГҮЙ:\n' +
+    '{"height_cm":"170","height_imperial":"5\'7\'\'","weight_kg":"68","weight_lb":"150",' +
+    '"body_type":"Дундаж биетэй","main_size":"M","chest_cm":"96","waist_cm":"80","hip_cm":"96",' +
+    '"sizes":{"mongol":"48","eu":"M","us":"M","uk":"M"},' +
+    '"specific":{"shirt":"M / 40","pants":"32x30","coat":"L","shoe":"42"},' +
+    '"recommendations":[' +
+    '{"icon":"👔","title":"Тохирох загвар","desc":"тайлбар монголоор"},' +
+    '{"icon":"✅","title":"Зөвлөмж","desc":"тайлбар"},' +
+    '{"icon":"⚠️","title":"Зайлсхийх","desc":"тайлбар"},' +
+    '{"icon":"🎨","title":"Материал","desc":"тайлбар"}],' +
+    '"confidence":75}';
+
+  try {
+    var content = [];
+    if(imgB64){
+      var allowed=['image/jpeg','image/png','image/gif','image/webp'];
+      var apiMime=allowed.includes(imgMime)?imgMime:'image/jpeg';
+      content.push({ type:'image', source:{ type:'base64', media_type:apiMime, data:imgB64 } });
+    }
+    content.push({ type:'text', text:prompt });
+
+    var resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1400,
+        messages:[{ role:'user', content:content }]
+      })
+    });
+
+    if(!resp.ok){
+      var ej=await resp.json().catch(function(){return{};});
+      throw new Error((ej.error&&ej.error.message)||'HTTP '+resp.status);
+    }
+
+    var data=await resp.json();
+    var raw=(data.content||[]).map(function(b){return b.text||'';}).join('').trim();
+    raw=raw.replace(/^```[\w]*\s*/,'').replace(/\s*```$/,'').trim();
+    var mx=raw.match(/\{[\s\S]*\}/);
+    if(!mx) throw new Error('JSON хариу олдсонгүй. Дахин оролдно уу.');
+    renderResults(JSON.parse(mx[0]));
+
+  } catch(e){
+    console.error(e);
+    showErr('Алдаа: '+e.message);
+  } finally {
+    loader.className='loader';
+    btnAnalyze.disabled=false;
+  }
+}
+
+// ── RENDER RESULTS ────────────────────────────────────────────
+function renderResults(d){
+  setText('rH',  d.height_cm  ? d.height_cm+' см' : '—');
+  setText('rHs', d.height_imperial||'');
+  setText('rW',  d.weight_kg  ? d.weight_kg+' кг' : '—');
+  setText('rWs', d.weight_lb  ? d.weight_lb+' lb'  : '');
+  setText('rS',  d.main_size  ||'—');
+  setText('rSs', (d.body_type||'').slice(0,20));
+
+  var mEl=document.getElementById('chipMeasures');
+  mEl.innerHTML='';
+  addChip(mEl,'Цээж', d.chest_cm  ? d.chest_cm+' см' : '','cg');
+  addChip(mEl,'Бүс',  d.waist_cm  ? d.waist_cm+' см' : '','cg');
+  addChip(mEl,'Нуруу',d.hip_cm    ? d.hip_cm  +' см' : '','cg');
+  if(d.specific){
+    addChip(mEl,'Цамц', d.specific.shirt,'cp');
+    addChip(mEl,'Өмд',  d.specific.pants,'cp');
+    addChip(mEl,'Пальто',d.specific.coat,'ct');
+    addChip(mEl,'Гутал',d.specific.shoe,'ct');
+  }
+
+  var sEl=document.getElementById('chipSizes');
+  sEl.innerHTML='';
+  if(d.sizes){
+    addChip(sEl,'МН',d.sizes.mongol,'cg');
+    addChip(sEl,'EU',d.sizes.eu,'cp');
+    addChip(sEl,'US',d.sizes.us,'ct');
+    addChip(sEl,'UK',d.sizes.uk,'cg');
+  }
+  addChip(sEl,'Ерөнхий',d.main_size,'cp');
+
+  var conf=Math.min(Math.max(parseInt(d.confidence)||65,10),99);
+  setText('confTxt',conf+'%');
+  setTimeout(function(){document.getElementById('confBar').style.width=conf+'%';},60);
+
+  var rEl=document.getElementById('recList');
+  rEl.innerHTML='';
+  (d.recommendations||[]).forEach(function(r){
+    rEl.innerHTML+=
+      '<div class="rec-item">'+
+        '<div class="rec-ico">'+(r.icon||'✨')+'</div>'+
+        '<div>'+
+          '<div class="rec-t">'+esc(r.title||'')+'</div>'+
+          '<div class="rec-d">'+esc(r.desc||'')+'</div>'+
+        '</div>'+
+      '</div>';
+  });
+
+  results.style.display='block';
+  setTimeout(function(){ results.scrollIntoView({behavior:'smooth',block:'start'}); },80);
+}
+
+// ── AI CHAT ───────────────────────────────────────────────────
+var chatHistory = [];
+var chatMsgs    = document.getElementById('chatMsgs');
+var chatInp     = document.getElementById('chatInp');
+var chatSend    = document.getElementById('chatSend');
+
+function quickAsk(q){ chatInp.value=q; sendChat(); }
+window.quickAsk = quickAsk;
+
+chatSend.addEventListener('click', sendChat);
+chatInp.addEventListener('keydown', function(e){
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+// auto-resize textarea
+chatInp.addEventListener('input', function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,120)+'px';
+});
+
+async function sendChat(){
+  var txt=chatInp.value.trim();
+  if(!txt) return;
+  chatInp.value=''; chatInp.style.height='auto';
+  chatSend.disabled=true;
+
+  appendMsg('user',txt);
+  chatHistory.push({role:'user',content:txt});
+
+  var typing=appendTyping();
+
+  var sys =
+    'Та хувцасны размер, загвар, стилийн AI мэргэжилтэн. ' +
+    'Монгол хэлээр товч, ойлгомжтой хариулна. ' +
+    'Хувцасны размер, загвар, материал, брэнд, арчилгааны талаар мэдлэгтэй. ' +
+    'Ерөнхий чат хэрэглэгчийн асуултад ч найрсгаар хариулна.';
+
+  try {
+    var resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:700,
+        system:sys,
+        messages:chatHistory
+      })
+    });
+    var data=await resp.json();
+    var ans=(data.content||[]).map(function(b){return b.text||'';}).join('').trim();
+    if(!ans) ans='Хариулт гарсангүй. Дахин оролдно уу.';
+    chatHistory.push({role:'assistant',content:ans});
+    removeTyping(typing);
+    appendMsg('ai',ans);
+  } catch(e){
+    removeTyping(typing);
+    appendMsg('ai','Алдаа гарлаа: '+e.message);
+  } finally {
+    chatSend.disabled=false;
+    chatInp.focus();
+  }
+}
+
+function appendMsg(role,text){
+  var now=new Date();
+  var time=now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  var d=document.createElement('div');
+  d.className='msg '+role;
+  d.innerHTML=
+    '<div class="msg-ava">'+(role==='ai'?'🤖':'👤')+'</div>'+
+    '<div>'+
+      '<div class="msg-bub">'+esc(text).replace(/\n/g,'<br>')+'</div>'+
+      '<div class="msg-time">'+time+'</div>'+
+    '</div>';
+  chatMsgs.appendChild(d);
+  chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  return d;
+}
+
+function appendTyping(){
+  var d=document.createElement('div');
+  d.className='msg ai';
+  d.innerHTML='<div class="msg-ava">🤖</div><div class="msg-bub"><div class="typing"><span></span><span></span><span></span></div></div>';
+  chatMsgs.appendChild(d);
+  chatMsgs.scrollTop=chatMsgs.scrollHeight;
+  return d;
+}
+function removeTyping(el){ if(el&&el.parentNode) el.parentNode.removeChild(el); }
+
+// ── UTILS ─────────────────────────────────────────────────────
+function setText(id,v){ var el=document.getElementById(id); if(el) el.textContent=v||''; }
+function addChip(parent,label,val,cls){
+  if(!val) return;
+  var s=document.createElement('span');
+  s.className='chip '+cls;
+  s.textContent=label+': '+val;
+  parent.appendChild(s);
+}
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+})();
+</script>
+</body>
+</html>
